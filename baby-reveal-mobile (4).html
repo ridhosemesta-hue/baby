@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html class="light scroll-smooth" lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+  <meta content="#fff7e6" name="theme-color"/>
+  <title>BABY REVEAL — Dad Ridho & Mom Rezita</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&family=Montserrat:wght@200;300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+
+  <script id="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#1b86d1",
+            "primary-container": "#6fd0ff",
+            "primary-fixed": "#c9efff",
+            "on-primary-fixed": "#001f2a",
+            "secondary": "#566065",
+            "secondary-fixed": "#cfe6f7",
+            "surface": "#e3f6ff",
+            "surface-variant": "#bfdff3",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#dcf0fd",
+            "on-surface": "#141d23",
+            "on-surface-variant": "#3d5568",
+            "outline-variant": "#9fd8f5",
+            "sun": "#ffd45e",
+            "coral": "#ff8fa3",
+            "mint": "#7be0c3",
+            "lilac": "#b9a6ff",
+            "background": "#e3f6ff",
+            "on-background": "#141d23",
+            "cream-pastel": "#fffaf0"
+          },
+          fontFamily: {
+            "sans": ["Fredoka", "Montserrat", "sans-serif"],
+            "body-lg": ["Plus Jakarta Sans", "sans-serif"],
+            "body-sm": ["Plus Jakarta Sans", "sans-serif"],
+            "label-md": ["Fredoka", "Montserrat", "sans-serif"]
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; overflow-x: hidden; }
+    body {
+      font-family: 'Fredoka', 'Montserrat', sans-serif;
+      margin: 0; padding: 0;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Loading screen — pakai dvh agar pas di layar HP (address bar browser) */
+    #loading-screen {
+      position: fixed; inset: 0; z-index: 9999;
+      min-height: 100vh; min-height: 100dvh;
+      background-color: #fff7e6;
+      display: flex; align-items: center; justify-content: center;
+      padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+      overflow-y: auto;
+      transition: opacity .8s cubic-bezier(.22,1,.36,1), visibility .8s ease;
+    }
+    #loading-screen.fade-out { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    #main-content {
+      opacity: 0; transform: translateY(12px);
+      transition: opacity .9s cubic-bezier(.22,1,.36,1), transform .9s cubic-bezier(.22,1,.36,1);
+    }
+    #main-content.visible { opacity: 1; transform: translateY(0); }
+
+    @keyframes gentle-pulse { 0%,100% { transform: scale(1); opacity: .45; } 50% { transform: scale(1.06); opacity: .85; } }
+    .pulse-ring { animation: gentle-pulse 3.2s cubic-bezier(.4,0,.2,1) infinite; }
+    .progress-ring-circle { transform: rotate(-90deg); transform-origin: 50% 50%; }
+
+    .vertical-text { writing-mode: vertical-rl; text-orientation: mixed; }
+    .editorial-card-shadow { box-shadow: 0 12px 36px -8px rgba(47,127,184,.10); }
+    .photo-frame-shadow {
+      box-shadow: 0 10px 30px -8px rgba(47,127,184,.10);
+      transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s cubic-bezier(.22,1,.36,1);
+    }
+    @media (hover: hover) {
+      .photo-frame-shadow:hover { transform: translateY(-4px); box-shadow: 0 16px 44px -8px rgba(142,205,242,.4); }
+    }
+
+    /* Header & footer aman untuk notch / home indicator */
+    .safe-top { padding-top: env(safe-area-inset-top, 0px); }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .safe-x { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+
+    /* Hero setinggi layar HP (dvh), fallback vh */
+    .hero-min { min-height: calc(100vh - 56px); min-height: calc(100dvh - 56px); }
+
+    /* Galeri: geser horizontal di HP */
+    .gallery-scroll { -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior-x: contain; }
+    .gallery-scroll::-webkit-scrollbar { display: none; }
+
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-in-up { opacity: 0; animation: fadeInUp .8s cubic-bezier(.22,1,.36,1) forwards; }
+    #main-content .animate-fade-in-up-reveal { opacity: 0; }
+    #main-content.visible .animate-fade-in-up-reveal { animation: fadeInUp .9s cubic-bezier(.22,1,.36,1) forwards; }
+    .delay-150 { animation-delay: .15s; } .delay-300 { animation-delay: .3s; } .delay-450 { animation-delay: .45s; }
+
+    /* Kartu loading (krem) */
+    .ls-card { background:#fffdf9; border:3px solid #ffe3a8; box-shadow: 0 12px 36px -8px rgba(120,90,50,.12); }
+
+    /* Layar amplop */
+    #envelope-screen {
+      position: fixed; inset: 0; z-index: 9998;
+      background: #fff7e6;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    #envelope-screen.done { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 1s ease .25s, visibility 0s 1.3s; }
+    .env {
+      --w: min(82vw, 340px); --h: calc(var(--w) * .66);
+      position: relative; width: var(--w); height: var(--h);
+      perspective: 900px;
+      opacity: 0; transform: translateY(18px) scale(.96);
+      transition: opacity .8s ease .3s, transform .8s cubic-bezier(.22,1,.36,1) .3s;
+      filter: drop-shadow(0 18px 26px rgba(120,90,50,.18));
+    }
+    .env.show { opacity: 1; transform: none; }
+    .env.zoom { opacity: 0; transform: scale(6); transition: transform 1.2s cubic-bezier(.7,0,.3,1), opacity .9s ease .2s; }
+    .env-back { position: absolute; inset: 0; background: #ffcf70; border-radius: 6px; }
+    .env-letter {
+      position: absolute; left: 6%; right: 6%; top: 8%; height: 84%;
+      background: #fffdf9; border-radius: 4px; z-index: 2;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center;
+      transition: transform 1s cubic-bezier(.22,1,.36,1);
+      box-shadow: 0 2px 8px rgba(120,90,50,.12);
+    }
+    .env-letter.rise { transform: translateY(-58%); }
+    .env-l1 { font-size: 11px; letter-spacing: .3em; font-weight: 500; color: #4a3b2b; }
+    .env-line { width: 28px; height: 1px; background: #d9c6a6; }
+    .env-l2 { font-size: 8.5px; letter-spacing: .2em; font-weight: 500; color: #8a6d46; }
+    .env-l3 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; color: #7a6a58; }
+    .env-front {
+      position: absolute; inset: 0; z-index: 3; border-radius: 6px;
+      background: linear-gradient(180deg, #ffe3a0, #ffd885);
+      clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+    }
+    .env-flap {
+      position: absolute; left: 0; right: 0; top: 0; height: 55%; z-index: 4;
+      background: linear-gradient(180deg, #ffd87a, #ffc95a);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+    }
+    .env-flap.open { animation: flapOpen .9s cubic-bezier(.45,0,.2,1) forwards; }
+    @keyframes flapOpen {
+      0% { transform: rotateX(0); z-index: 4; }
+      49% { z-index: 4; }
+      50% { transform: rotateX(90deg); z-index: 1; }
+      100% { transform: rotateX(180deg); z-index: 1; }
+    }
+    .env-seal {
+      position: absolute; left: 50%; top: 55%; z-index: 5; width: 34px; height: 34px;
+      transform: translate(-50%, -50%); border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ff9aa8, #ff6f86);
+      color: #fff8ea; font-size: 15px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 6px rgba(90,60,20,.3);
+    }
+    .env-seal.gone { opacity: 0; transform: translate(-50%, -50%) scale(.4); transition: opacity .35s ease, transform .35s ease; }
+
+    /* Mode misterius (sebelum reveal) */
+    #mystery-bg { position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+      background: radial-gradient(60% 38% at 50% 34%, rgba(255,212,94,.38), transparent 70%), radial-gradient(55% 40% at 15% 85%, rgba(255,143,163,.38), transparent 70%), radial-gradient(50% 35% at 90% 15%, rgba(185,166,255,.42), transparent 70%), radial-gradient(45% 30% at 85% 85%, rgba(123,224,195,.32), transparent 70%), linear-gradient(165deg, #fff1f5, #fff9e6 55%, #f1edff);
+      transition: opacity 2s ease; }
+    #main-content.revealed #mystery-bg { opacity: 0; }
+    #stars { position:absolute; inset:0; }
+    .star { position:absolute; width:3px; height:3px; border-radius:50%; background:#fff; box-shadow:0 0 6px 2px rgba(255,212,94,.9); animation: twinkle 3s ease-in-out infinite; }
+    @keyframes twinkle { 0%,100% { opacity:.15; transform:scale(.7); } 50% { opacity:1; transform:scale(1.2); } }
+    .orb-blue { transition: opacity 1.8s ease; }
+    #main-content:not(.revealed) .orb-blue { opacity: 0; }
+    .orb-mystic { background: radial-gradient(circle, rgba(255,212,94,.6), rgba(255,143,163,.35) 60%, transparent 75%); transition: opacity 1.6s ease; }
+    #main-content.revealed .orb-mystic { opacity: 0; }
+    #hero-circle { transition: box-shadow 1.5s ease; }
+    #main-content:not(.revealed) #hero-circle { box-shadow: 0 0 0 8px rgba(255,212,94,.75), 0 0 0 16px rgba(255,143,163,.35), 0 20px 50px -12px rgba(185,166,255,.5); }
+    .hero-media { transition: filter 2s ease, transform 2s ease; }
+    #main-content:not(.revealed) .hero-media { filter: blur(22px) saturate(.4) brightness(1.1); transform: scale(1.2); }
+    #qmark { position:absolute; inset:0; z-index:5; display:flex; align-items:center; justify-content:center;
+      background: radial-gradient(circle at 50% 38%, rgba(255,255,255,.7), rgba(255,214,230,.55) 70%);
+      transition: opacity 1.4s ease, transform 1.4s ease; }
+    #qmark.gone { opacity:0; transform: scale(1.4); pointer-events:none; }
+    #qmark-text { font-size: clamp(4rem, 24vw, 7rem); font-weight:200; line-height:1;
+      background: linear-gradient(180deg,#ffd45e,#ff8fa3); -webkit-background-clip:text; background-clip:text; color:transparent;
+      filter: drop-shadow(0 0 14px rgba(255,143,163,.6)); animation: floaty 3.2s ease-in-out infinite; }
+    @keyframes floaty { 0%,100% { transform: translateY(4px); } 50% { transform: translateY(-6px); } }
+    #qmark-text.pop { animation: pop .8s cubic-bezier(.22,1,.36,1); }
+    @keyframes pop { 0% { transform: scale(.4); opacity:0; } 40% { opacity:1; } 100% { transform: scale(1); } }
+    #hero-title { color:#7c5cff; transition: color 1.4s ease; }
+    #main-content.revealed #hero-title { color:#1b86d1; }
+    #title-text { display:inline-block; transition: opacity .5s ease, transform .5s ease; }
+    #title-text.swap { opacity:0; transform: translateY(8px); }
+    .reveal-btn { min-height:52px; padding:0 30px; border-radius:9999px; border:3px solid #fff;
+      background:linear-gradient(#ffe27a,#ffc83d); color:#6a4300; font:600 13px 'Fredoka',sans-serif; letter-spacing:.14em;
+      box-shadow:0 5px 0 #e0a300, 0 12px 20px rgba(224,163,0,.35);
+      animation: btnBounce 1.6s ease-in-out infinite; cursor:pointer; touch-action:manipulation; }
+    .reveal-btn:active { transform: translateY(4px); box-shadow:0 1px 0 #e0a300; animation:none; }
+    @keyframes btnBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    @keyframes btnPulse { 0%,100% { box-shadow:0 0 0 0 rgba(201,165,116,.45); } 50% { box-shadow:0 0 0 12px rgba(201,165,116,0); } }
+    #reveal-wrap { transition: opacity .6s ease; }
+    #reveal-wrap.gone { opacity:0; pointer-events:none; }
+    #confetti { position:fixed; inset:0; width:100%; height:100%; z-index:60; pointer-events:none; }
+    @media (prefers-reduced-motion: reduce) { #qmark-text, .reveal-btn, .star { animation: none !important; } }
+
+    /* Tema fun */
+    body [class*="tracking-"] { letter-spacing: .06em !important; }
+    #hero-title { font-weight: 600; text-shadow: 3px 3px 0 #fff, 6px 6px 0 rgba(27,134,209,.22); }
+    .deco { position:absolute; z-index:0; pointer-events:none; opacity:0; transition: opacity 1s ease; animation: drift 5s ease-in-out infinite; }
+    #main-content.revealed .deco { opacity:1; }
+    @keyframes drift { 0%,100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-14px) rotate(6deg); } }
+    #main-content #hero-circle.bounce { opacity:1 !important; animation: squish .8s cubic-bezier(.34,1.56,.64,1); }
+    @keyframes squish { 0% { transform: scale(1); } 25% { transform: scale(.88,1.1); } 55% { transform: scale(1.08,.94); } 100% { transform: scale(1); } }
+    #hero-circle { cursor: pointer; }
+    .photo-frame-shadow { transform: rotate(var(--tilt,0deg)); border: 3px solid var(--bc,#6fd0ff) !important; border-radius: 1.25rem !important; }
+    .photo-frame-shadow:nth-child(5n+1) { --tilt:-2deg; --bc:#ffd45e; }
+    .photo-frame-shadow:nth-child(5n+2) { --tilt:1.5deg; --bc:#ff8fa3; }
+    .photo-frame-shadow:nth-child(5n+3) { --tilt:-1deg; --bc:#7be0c3; }
+    .photo-frame-shadow:nth-child(5n+4) { --tilt:2deg; --bc:#b9a6ff; }
+    .photo-frame-shadow:nth-child(5n+5) { --tilt:-1.5deg; --bc:#6fd0ff; }
+    .photo-frame-shadow figcaption span:last-child { background: var(--bc); color:#2b2b3a !important; padding:2px 10px; border-radius:999px; font-weight:600; }
+    @media (prefers-reduced-motion: reduce) { .deco, .reveal-btn { animation: none !important; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-fade-in-up, #main-content.visible .animate-fade-in-up-reveal, .pulse-ring { animation: none !important; opacity: 1 !important; transform: none !important; }
+      #main-content { transition: none; }
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen antialiased selection:bg-primary-fixed selection:text-on-primary-fixed overflow-hidden">
+
+  <!-- 1a. ENVELOPE SCREEN (di bawah loading, tampil setelah loading selesai) -->
+  <div aria-hidden="true" id="envelope-screen">
+    <div class="env" id="env">
+      <div class="env-back"></div>
+      <div class="env-letter" id="env-letter">
+        <span class="env-l1">BABY REVEAL</span>
+        <span class="env-line"></span>
+        <span class="env-l2">DAD RIDHO &amp; MOM REZITA</span>
+        <span class="env-l3">Ada kabar bahagia untuk kalian</span>
+      </div>
+      <div class="env-front"></div>
+      <div class="env-flap" id="env-flap"></div>
+      <div class="env-seal" id="env-seal">&#9829;</div>
+    </div>
+  </div>
+
+  <!-- 1b. LOADING SCREEN (krem + emas) -->
+  <div aria-label="Loading Screen" id="loading-screen">
+    <div class="ls-card w-full max-w-[440px] md:max-w-[500px] rounded-2xl px-6 py-12 sm:px-10 sm:py-16 flex flex-col items-center justify-center text-center">
+      <div class="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center mb-8">
+        <div class="absolute inset-0 rounded-full pulse-ring" style="background:#fff0d4"></div>
+        <svg aria-hidden="true" class="w-24 h-24 sm:w-28 sm:h-28 relative z-10" viewBox="0 0 112 112">
+          <circle cx="56" cy="56" fill="transparent" r="50" stroke="#ffe9c2" stroke-width="2"></circle>
+          <circle class="progress-ring-circle" cx="56" cy="56" fill="transparent" id="loading-circle" r="50" stroke="#ff9f43" stroke-dasharray="314.159" stroke-dashoffset="314.159" stroke-linecap="round" stroke-width="2.5"></circle>
+        </svg>
+        <div class="absolute inset-0 flex items-center justify-center z-20">
+          <span class="text-xs sm:text-sm font-semibold tracking-widest tabular-nums" style="color:#e07a1f" id="loading-counter">0%</span>
+        </div>
+      </div>
+      <h1 class="text-xl sm:text-2xl md:text-[26px] font-normal tracking-[0.24em] sm:tracking-[0.28em] uppercase mb-3 animate-fade-in-up delay-150" style="color:#4a3b2b">BABY REVEAL</h1>
+      <p class="text-[9px] sm:text-[10px] font-medium tracking-[0.22em] sm:tracking-[0.26em] uppercase mb-8 sm:mb-10 animate-fade-in-up delay-300" style="color:#7a6a58" id="loading-status-text">ENTERING THE CELEBRATION...</p>
+      <div class="w-10 h-px mb-6 sm:mb-8" style="background:#e2d3bd"></div>
+      <p class="text-[9px] sm:text-[10px] font-medium tracking-[0.2em] sm:tracking-[0.24em] uppercase animate-fade-in-up delay-450" style="color:#9a8a76">DAD RIDHO &amp; MOM REZITA</p>
+    </div>
+  </div>
+
+  <!-- 2. MAIN PAGE -->
+  <div class="relative min-h-screen flex flex-col justify-between bg-gradient-to-br from-primary-fixed/60 via-surface to-cream-pastel" id="main-content">
+    <div aria-hidden="true" id="mystery-bg"><div id="stars"></div></div>
+
+    <header class="w-full bg-surface-container-lowest/80 backdrop-blur-md border-b border-outline-variant/20 sticky top-0 z-30 safe-top safe-x">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 h-14 flex items-center justify-between">
+        <span class="text-xs sm:text-sm font-semibold tracking-[0.2em] sm:tracking-[0.25em] text-on-surface uppercase">🍼 BABY REVEAL</span>
+      </div>
+    </header>
+
+    <main class="relative hero-min flex flex-col justify-between max-w-7xl w-full mx-auto px-5 sm:px-8 py-6 sm:py-12 safe-x">
+      <div aria-hidden="true" id="fun-deco">
+        <span class="deco" style="left:4%;top:22%;font-size:36px">🎈</span>
+        <span class="deco" style="right:5%;top:34%;font-size:32px;animation-delay:1.2s">🎈</span>
+        <span class="deco" style="right:22%;top:11%;font-size:24px;animation-delay:.6s">⭐</span>
+        <span class="deco" style="left:6%;top:50%;font-size:40px;animation-delay:.3s">☁️</span>
+        <span class="deco" style="right:4%;top:62%;font-size:36px;animation-delay:1.8s">☁️</span>
+        <span class="deco" style="left:6%;bottom:20%;font-size:34px;animation-delay:.9s">🧸</span>
+        <span class="deco" style="right:6%;bottom:22%;font-size:32px;animation-delay:1.4s">🍼</span>
+        <span class="deco" style="left:28%;top:10%;font-size:22px;animation-delay:.2s">✨</span>
+      </div>
+      <div class="flex items-start justify-between w-full z-20">
+        <p class="text-[10px] sm:text-xs font-normal tracking-wide text-on-surface-variant max-w-[70%]"><span data-post="Gender Reveal Announcement / Our Baby Boy">Gender Reveal Announcement / A Little Secret</span></p>
+        <a class="vertical-text text-[8px] sm:text-[9px] font-medium tracking-[0.3em] sm:tracking-[0.35em] text-on-surface-variant/70 hover:text-primary transition-colors uppercase select-none py-2" id="scroll-link" style="visibility:hidden" href="#our-journey">SCROLL TO EXPLORE</a>
+      </div>
+
+      <div class="relative flex flex-col items-center justify-center gap-6 sm:gap-10 my-4 sm:my-8">
+        <div aria-hidden="true" class="absolute z-0 left-1/2 top-0 -translate-x-1/2 w-[88vw] max-w-[460px] aspect-square rounded-full bg-primary-container/45 blur-3xl pointer-events-none orb-blue"></div>
+        <div aria-hidden="true" class="absolute z-0 -left-10 bottom-4 w-40 h-40 rounded-full bg-primary-fixed blur-2xl pointer-events-none orb-blue"></div>
+        <div aria-hidden="true" class="absolute z-0 -right-10 top-10 w-36 h-36 rounded-full bg-primary-fixed blur-2xl pointer-events-none orb-blue"></div>
+        <div aria-hidden="true" class="orb-mystic absolute z-0 left-1/2 top-0 -translate-x-1/2 w-[88vw] max-w-[460px] aspect-square rounded-full blur-3xl pointer-events-none"></div>
+        <div id="hero-circle" class="relative z-10 w-[62vw] h-[62vw] max-w-[260px] max-h-[260px] sm:w-72 sm:h-72 sm:max-w-none sm:max-h-none md:w-[340px] md:h-[340px] rounded-full overflow-hidden shadow-[0_20px_50px_-12px_rgba(47,127,184,0.28)] border-4 border-white/80 ring-8 ring-primary-container/40 bg-surface-container-lowest/30 backdrop-blur-[2px] flex items-center justify-center animate-fade-in-up-reveal delay-150">
+            <svg aria-hidden="true" class="hero-media absolute inset-0 w-full h-full" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="bg" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#f1faff"/><stop offset="1" stop-color="#b9def6"/></radialGradient>
+                <radialGradient id="skin" cx="40%" cy="32%" r="75%"><stop offset="0" stop-color="#ffe9d8"/><stop offset="1" stop-color="#f3c19c"/></radialGradient>
+                <linearGradient id="blk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8d8f5"/><stop offset="1" stop-color="#5aa5d6"/></linearGradient>
+              </defs>
+              <rect width="200" height="200" fill="url(#bg)"/>
+              <g fill="#fff" opacity=".85"><ellipse cx="40" cy="48" rx="22" ry="9"/><ellipse cx="54" cy="42" rx="14" ry="9"/><ellipse cx="160" cy="70" rx="20" ry="8"/><ellipse cx="172" cy="64" rx="12" ry="8"/></g>
+              <g fill="#fff"><circle cx="30" cy="100" r="2.2"/><circle cx="172" cy="116" r="2.6"/><circle cx="150" cy="30" r="2"/><circle cx="64" cy="20" r="1.8"/></g>
+              <ellipse cx="100" cy="158" rx="64" ry="56" fill="url(#blk)"/>
+              <path d="M52 150 q48 -22 96 0" fill="none" stroke="#d6eefc" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+              <path d="M58 170 q42 -16 84 0" fill="none" stroke="#d6eefc" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+              <circle cx="60" cy="96" r="7.5" fill="#f3c19c"/><circle cx="140" cy="96" r="7.5" fill="#f3c19c"/>
+              <circle cx="100" cy="92" r="42" fill="url(#skin)"/>
+              <path d="M92 54 q8 -14 18 -4 q-8 -2 -10 6" fill="none" stroke="#a9744f" stroke-width="3" stroke-linecap="round"/>
+              <path d="M81 92 q6 6 12 0 M107 92 q6 6 12 0" fill="none" stroke="#6b4a3a" stroke-width="2.6" stroke-linecap="round"/>
+              <circle cx="76" cy="105" r="7" fill="#f6a5a0" opacity=".55"/><circle cx="124" cy="105" r="7" fill="#f6a5a0" opacity=".55"/>
+              <circle cx="100" cy="101" r="2.2" fill="#e5a783"/>
+              <path d="M91 110 q9 8 18 0" fill="none" stroke="#b9694f" stroke-width="2.4" stroke-linecap="round"/>
+              <ellipse cx="84" cy="74" rx="14" ry="7" fill="#fff" opacity=".28" transform="rotate(-20 84 74)"/>
+              <path d="M56 140 q44 30 88 0 q-6 22 -44 24 q-38 -2 -44 -24z" fill="#7fbde6"/>
+            </svg>
+            <img alt="" aria-hidden="true" class="hero-media absolute inset-0 w-full h-full object-cover opacity-90" decoding="async" onerror="this.remove()" referrerpolicy="no-referrer" src="https://lh3.googleusercontent.com/aida/ALJJyrCpR510xkX0NUKSOAMXVv56QH8O_w_58597nasvslmYFWj-b6SX0q_A8U6ShjyXhsiAj2Zk-FiJWlWwmsYHK3pKgtzmQK9cfuDT9cu5X-ABpsm0jtKsHZAEO0Nl0kqdFWHGlSHyRmUA7fUGsDadldet65MEKhVZL2PV2LCrW-KvsQWF7zerSTemVJs5GztTHXTZoGIWuKpRuFpZwzOeyNsYMcEVo0tGhhBuwFME3xF5"/>
+            <div id="qmark"><span id="qmark-text">?</span></div>
+          </div>
+        <h2 id="hero-title" class="relative z-10 text-[clamp(1.9rem,10vw,2.75rem)] sm:text-5xl md:text-7xl lg:text-[84px] font-light tracking-[0.1em] sm:tracking-[0.22em] text-primary uppercase text-center select-none leading-tight animate-fade-in-up-reveal delay-300">
+          <span id="title-text">BOY OR GIRL?</span>
+        </h2>
+        <div class="relative z-10 flex flex-col items-center gap-3" id="reveal-wrap">
+          <button class="reveal-btn" id="reveal-btn" type="button">TAP TO REVEAL</button>
+          <p class="text-[9px] tracking-[0.25em] uppercase text-center" style="color:#9a8a76">Sentuh untuk membuka rahasianya</p>
+        </div>
+      </div>
+
+      <div class="flex items-end justify-between w-full z-20 gap-3">
+        <div class="space-y-1 sm:space-y-1.5 max-w-[78%]">
+          <p class="text-[11px] sm:text-xs md:text-sm font-medium tracking-[0.15em] sm:tracking-[0.2em] text-on-surface uppercase animate-fade-in-up-reveal delay-300">DAD RIDHO & MOM REZITA</p>
+          <p class="text-[8px] sm:text-[9px] md:text-[10px] font-medium tracking-[0.18em] sm:tracking-[0.25em] text-on-surface-variant uppercase animate-fade-in-up-reveal delay-450"><span data-post="WELCOMING OUR SON / EXPECTANT PARENTS">WELCOMING OUR LITTLE ONE / EXPECTANT PARENTS</span></p>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <span class="text-xl sm:text-2xl md:text-3xl font-light tracking-widest text-primary">01</span>
+          <span class="w-6 sm:w-8 h-[1.5px] bg-primary/60 inline-block"></span>
+        </div>
+      </div>
+    </main>
+
+    <!-- 3. OUR JOURNEY -->
+    <div class="w-full max-w-[1140px] mx-auto px-5 sm:px-8 py-12 sm:py-16 md:py-24 safe-x hidden" id="our-journey">
+      <section class="max-w-3xl mx-auto text-center mb-12 sm:mb-16 md:mb-24">
+        <div class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-sun/70 mb-4 sm:mb-6">
+          <span class="text-[9px] sm:text-[10px] font-semibold leading-[14px] text-[#6a4300] tracking-[0.12em] sm:tracking-[0.18em] uppercase">⭐ THE STORY / DAD RIDHO & MOM REZITA</span>
+        </div>
+        <h2 class="text-2xl sm:text-[32px] md:text-[40px] font-medium leading-snug md:leading-[48px] tracking-[0.04em] sm:tracking-[0.06em] text-on-surface mb-6 sm:mb-10">Empat Bulan Penuh Syukur 💙</h2>
+        <div class="bg-surface-container-lowest rounded-3xl p-5 sm:p-8 md:p-12 editorial-card-shadow text-left space-y-4 sm:space-y-6 border-[3px] border-dashed border-sun">
+          <p class="font-body-lg text-[15px] sm:text-base md:text-[18px] leading-relaxed md:leading-[28px] tracking-[0.01em] text-on-surface-variant">Pertama kali dinyatakan hamil melalui USG di tanggal [.....], dan hari ini usia kehamilan istri telah memasuki 4 bulan.</p>
+          <p class="font-body-lg text-[15px] sm:text-base md:text-[18px] leading-relaxed md:leading-[28px] tracking-[0.01em] text-on-surface-variant">Saat pertama kali melakukan tes menggunakan test pack, kami sempat merasa antara percaya dan tidak percaya bahwa kami diberi kepercayaan untuk menjadi orang tua. Sampai hari ini dan ke depannya, insyaallah kami amanah untuk memegang tanggung jawab menjadi orang tua yang terbaik untuk anak kami.</p>
+          <p class="font-body-lg text-[15px] sm:text-base md:text-[18px] leading-relaxed md:leading-[28px] tracking-[0.01em] text-on-surface-variant">Saya dan istri memohon doa agar senantiasa dilancarkan selama proses mengandung hingga melahirkan nanti.</p>
+        </div>
+      </section>
+
+      <section aria-label="Our Journey Gallery" class="space-y-4 sm:space-y-6">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[9px] sm:text-[10px] font-semibold leading-[14px] text-on-surface-variant tracking-[0.15em] sm:tracking-[0.18em] uppercase">OUR JOURNEY / CERITA KAMI</span>
+          <span class="text-[9px] sm:text-[10px] font-semibold leading-[14px] text-primary tracking-[0.15em] sm:tracking-[0.18em] uppercase">05 MOMENTS</span>
+        </div>
+
+        <!-- HP: carousel geser (swipe). Tablet/desktop: grid -->
+        <div class="gallery-scroll flex sm:grid sm:grid-cols-2 md:grid-cols-12 gap-4 sm:gap-6 overflow-x-auto sm:overflow-visible snap-x snap-mandatory sm:snap-none -mx-5 px-5 sm:mx-0 sm:px-0 pt-1 pb-5 sm:pb-0 scroll-pl-5">
+          <figure class="shrink-0 w-[78%] snap-center sm:w-auto md:col-span-4 bg-surface-container-lowest p-2.5 sm:p-3 rounded-xl border border-surface-variant photo-frame-shadow">
+            <div class="aspect-[4/5] w-full overflow-hidden rounded-lg bg-surface-container-low">
+              <img class="w-full h-full object-cover" alt="First test pack showing positive result" loading="lazy" decoding="async" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBpiiovmeIxy2BIfX4cZLOQDiKOtnceVC7CjJGRjNiqjt21ecABuI1xv8699D0pa3lMv6K6GBgMMhB-CO9YKUgeE4E5_PMJ9iX48vswQpRbk8DxZaYN11RUbyJoEHver8TCkoG7FPuaA-xjdIHb9tCh25U7eTvHgzf4oOJAqmOBad1lkoqRzIePKfErObcuj6Pd0qvbaZ0MUztOkY2gNseX00aeBMf_R_DEZg7RZzx2"/>
+            </div>
+            <figcaption class="pt-2 px-1 flex items-center justify-between gap-2">
+              <span class="text-[9px] sm:text-[10px] font-semibold tracking-[0.15em] text-on-surface-variant uppercase truncate">01 — FIRST TEST</span>
+              <span class="font-body-sm text-xs sm:text-[14px] text-primary shrink-0">Positive Moment</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shrink-0 w-[78%] snap-center sm:w-auto md:col-span-4 bg-surface-container-lowest p-2.5 sm:p-3 rounded-xl border border-surface-variant photo-frame-shadow">
+            <div class="aspect-[4/5] w-full overflow-hidden rounded-lg bg-surface-container-low">
+              <img class="w-full h-full object-cover" alt="Baby ultrasound sonogram" loading="lazy" decoding="async" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBRO3bnVFqmCDLcaZ-xPYJYAAoDRvfmUbcfNSaif-MoVRyGACwh4ownGZjB53A1zM2Tz6xyghEp3sv80fnXKd2_Q__GyTPe9M6r8qbaZyZGBsdU4gIiUoRlrvFc3-sIW6Rbcj_kSp1NfKLpYjBX0cGXvxCqvArkJfyODmAsipJ3HvI2HTQMm9KuuIZ-_0y5alE7X8HXiw5ZB1T0ggB3GEnMeVWvq4qKKgtBtsKrkzfF"/>
+            </div>
+            <figcaption class="pt-2 px-1 flex items-center justify-between gap-2">
+              <span class="text-[9px] sm:text-[10px] font-semibold tracking-[0.15em] text-on-surface-variant uppercase truncate">02 — FIRST USG</span>
+              <span class="font-body-sm text-xs sm:text-[14px] text-primary shrink-0">Heartbeat</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shrink-0 w-[78%] snap-center sm:w-auto md:col-span-4 bg-surface-container-lowest p-2.5 sm:p-3 rounded-xl border border-surface-variant photo-frame-shadow">
+            <div class="aspect-[4/5] w-full overflow-hidden rounded-lg bg-surface-container-low">
+              <img class="w-full h-full object-cover" alt="4-month maternity bump detail" loading="lazy" decoding="async" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCM7823sdlBHVuvJpAnL7O3sOx6VftODxm4TcaaBkjO-caa-kVIUGTV3STL0gKLrKzkpVXmFjNHELXdz3MzYokMt-uI8slbW81ZqxU8ok5LpLYtAYy_wOC6yg4zoh6rIH5sbLTuNE7TrfiiBPyAh-aPfAaAEBVc9-IMhtFWOsgVToTyyhMSibg94DZuuPr-OINCCOWWHDg4IMa51aGZjxngH37BmezFwfk4U9Q786I-"/>
+            </div>
+            <figcaption class="pt-2 px-1 flex items-center justify-between gap-2">
+              <span class="text-[9px] sm:text-[10px] font-semibold tracking-[0.15em] text-on-surface-variant uppercase truncate">03 — 4 MONTHS</span>
+              <span class="font-body-sm text-xs sm:text-[14px] text-primary shrink-0">Growing Bump</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shrink-0 w-[78%] snap-center sm:w-auto sm:col-span-2 md:col-span-7 bg-surface-container-lowest p-2.5 sm:p-3 rounded-xl border border-surface-variant photo-frame-shadow">
+            <div class="aspect-[4/5] sm:aspect-[16/10] w-full overflow-hidden rounded-lg bg-surface-container-low">
+              <img class="w-full h-full object-cover" alt="Dad Ridho & Mom Rezita portrait" loading="lazy" decoding="async" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDC_I8JMDo7iuYA-PvePyFoeF-GPBag9MdUKmBVIIjWdGZLpBkyYZfkLShp48G1TQLa7-6yuJ75byPLFR5SBeObj9qARCpn0Op7_JJjxPcKt9Ta8lUuZV5freQm610Qpfr5nawjL2dC-Z1Yh98oLK6TfCkk124iyQF2iUe8SJqduVpDijclKsL1SqcekJIH7kriR550SHDIMPsu9gF_NJJ9f9t6ovqmIAVs_QNLfqJM"/>
+            </div>
+            <figcaption class="pt-2 px-1 flex items-center justify-between gap-2">
+              <span class="text-[9px] sm:text-[10px] font-semibold tracking-[0.15em] text-on-surface-variant uppercase truncate">04 — TOGETHER</span>
+              <span class="font-body-sm text-xs sm:text-[14px] text-primary truncate">Dad Ridho & Mom Rezita</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shrink-0 w-[78%] snap-center sm:w-auto sm:col-span-2 md:col-span-5 bg-surface-container-lowest p-2.5 sm:p-3 rounded-xl border border-surface-variant photo-frame-shadow">
+            <div class="aspect-[4/5] sm:aspect-[16/10] md:aspect-[4/3] w-full overflow-hidden rounded-lg bg-surface-container-low">
+              <img class="w-full h-full object-cover" alt="Baby boy tiny shoes" loading="lazy" decoding="async" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBnkO2G0B74Pf8ETrWDwLh6UlEKP9KjWrwrVIXmgVZa70vJuvDVTRkXfha__Otz8WBOi2wgqaHaYMrClVbY6G_JzgkX0ZSRfIYAb6_nJ-_G62KDvtKomiZ15upGUwEerHbKIIZb55YaGDE2P-FS5eE3uXBKzUCjVOd0XGRNYvAjldrIP5_hp3pytsQQPRxBQJ6UzX0wyeMt_8mOkGgw6fFqzV5mZDlLYxaIxpX0bVcf"/>
+            </div>
+            <figcaption class="pt-2 px-1 flex items-center justify-between gap-2">
+              <span class="text-[9px] sm:text-[10px] font-semibold tracking-[0.15em] text-on-surface-variant uppercase truncate">05 — LITTLE STEPS</span>
+              <span class="font-body-sm text-xs sm:text-[14px] text-primary shrink-0">Baby Boy</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <p class="sm:hidden text-center text-[9px] font-medium tracking-[0.25em] text-on-surface-variant/70 uppercase">← Geser untuk melihat foto →</p>
+      </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="w-full bg-surface-container-lowest/90 border-t border-outline-variant/20 mt-auto safe-bottom safe-x">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-4 text-center">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-coral inline-block"></span>
+          <span class="text-[9px] sm:text-[10px] font-medium tracking-[0.2em] sm:tracking-[0.25em] text-on-surface-variant uppercase" data-post="BABY BOY">SECRET</span>
+        </div>
+        <div class="text-xs font-semibold tracking-[0.2em] sm:tracking-[0.25em] text-on-surface uppercase">WELCOME, LITTLE ONE</div>
+        <div class="text-[9px] sm:text-[10px] font-medium tracking-[0.18em] sm:tracking-[0.2em] text-on-surface-variant uppercase">DAD RIDHO & MOM REZITA</div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var circle = document.getElementById('loading-circle');
+      var counter = document.getElementById('loading-counter');
+      var statusEl = document.getElementById('loading-status-text');
+      var loadingEl = document.getElementById('loading-screen');
+      var envScreen = document.getElementById('envelope-screen');
+      var env = document.getElementById('env');
+      var flap = document.getElementById('env-flap');
+      var seal = document.getElementById('env-seal');
+      var letter = document.getElementById('env-letter');
+      var main = document.getElementById('main-content');
+      var C = 314.159, finished = false, start = null;
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var dur = reduce ? 600 : 2800;
+      var msgs = [[0, 'ENTERING THE CELEBRATION...'], [40, 'PREPARING THE MOMENT...'], [75, 'ALMOST THERE...'], [98, 'WELCOME']];
+
+      function showMain() {
+        main.classList.add('visible');
+        document.body.classList.remove('overflow-hidden');
+      }
+
+      // Setelah loading: efek buka amplop -> halaman utama
+      function playEnvelope() {
+        if (finished) return;
+        finished = true;
+        loadingEl.classList.add('fade-out');
+        if (reduce) {
+          envScreen.classList.add('done');
+          showMain();
+          return;
+        }
+        env.classList.add('show');
+        setTimeout(function () { seal.classList.add('gone'); flap.classList.add('open'); }, 1200);
+        setTimeout(function () { letter.classList.add('rise'); }, 1800);
+        setTimeout(function () {
+          env.classList.add('zoom');
+          envScreen.classList.add('done');
+          showMain();
+        }, 3300);
+        setTimeout(function () { envScreen.style.display = 'none'; }, 5000);
+      }
+
+      function step(ts) {
+        if (start === null) start = ts;
+        var p = Math.min((ts - start) / dur, 1);
+        var e = 1 - Math.pow(1 - p, 2);
+        var v = Math.round(e * 100);
+        circle.style.strokeDashoffset = C * (1 - e);
+        counter.textContent = v + '%';
+        for (var i = msgs.length - 1; i >= 0; i--) {
+          if (v >= msgs[i][0]) { statusEl.textContent = msgs[i][1]; break; }
+        }
+        if (p < 1) requestAnimationFrame(step);
+        else setTimeout(playEnvelope, 350);
+      }
+
+      requestAnimationFrame(step);
+      // cadangan jika animasi tertahan (mis. tab di background)
+      setTimeout(function () { if (!finished) { playEnvelope(); } }, 6000);
+      setTimeout(function () { main.classList.add('visible'); document.body.classList.remove('overflow-hidden'); envScreen.style.display = 'none'; }, 14000);
+    })();
+  </script>
+<script>
+    (function () {
+      var main = document.getElementById('main-content');
+      var btn = document.getElementById('reveal-btn');
+      var wrap = document.getElementById('reveal-wrap');
+      var q = document.getElementById('qmark');
+      var qt = document.getElementById('qmark-text');
+      var title = document.getElementById('title-text');
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var busy = false;
+
+      var stars = document.getElementById('stars');
+      for (var i = 0; i < 26; i++) {
+        var d = document.createElement('span');
+        d.className = 'star';
+        d.style.left = (Math.random() * 100) + '%';
+        d.style.top = (Math.random() * 100) + '%';
+        d.style.animationDelay = (Math.random() * 3) + 's';
+        d.style.animationDuration = (2 + Math.random() * 3) + 's';
+        stars.appendChild(d);
+      }
+
+      function vib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+      function countdown(n) {
+        qt.textContent = n;
+        qt.classList.remove('pop'); void qt.offsetWidth; qt.classList.add('pop');
+        vib(25);
+        setTimeout(function () { if (n > 1) countdown(n - 1); else reveal(); }, reduce ? 500 : 950);
+      }
+
+      function reveal() {
+        main.classList.add('revealed');
+        q.classList.add('gone');
+        vib([60, 40, 120]);
+        title.classList.add('swap');
+        setTimeout(function () {
+          title.innerHTML = "HE'S A<br class=\"block sm:hidden\"/> BABY BOY";
+          title.classList.remove('swap');
+        }, 650);
+        Array.prototype.forEach.call(document.querySelectorAll('[data-post]'), function (el) {
+          el.textContent = el.getAttribute('data-post');
+        });
+        document.getElementById('scroll-link').style.visibility = 'visible';
+        var j = document.getElementById('our-journey');
+        j.classList.remove('hidden');
+        j.classList.add('animate-fade-in-up');
+        if (!reduce) confetti();
+      }
+
+      btn.addEventListener('click', function () {
+        if (busy) return;
+        busy = true;
+        wrap.classList.add('gone');
+        vib(40);
+        countdown(3);
+      });
+
+      var hc = document.getElementById('hero-circle');
+      hc.addEventListener('click', function () {
+        if (!main.classList.contains('revealed')) return;
+        hc.classList.remove('bounce'); void hc.offsetWidth; hc.classList.add('bounce');
+        vib(20);
+        if (!reduce) confetti(45);
+      });
+
+      function confetti(n) {
+        var c = document.createElement('canvas');
+        c.id = 'confetti';
+        document.body.appendChild(c);
+        var ctx = c.getContext('2d'), dpr = window.devicePixelRatio || 1, W = innerWidth, H = innerHeight;
+        c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var cols = ['#6fd0ff', '#ffd45e', '#ff8fa3', '#7be0c3', '#b9a6ff', '#ffffff', '#1b86d1'];
+        var ps = [];
+        var N = n || 150;
+        for (var i = 0; i < N; i++) {
+          var a = Math.random() * Math.PI * 2, sp = 6 + Math.random() * 9;
+          ps.push({ x: W / 2, y: H * 0.42, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 5,
+            w: 6 + Math.random() * 6, h: 4 + Math.random() * 5, r: Math.random() * 6,
+            vr: (Math.random() - 0.5) * 0.4, c: cols[i % cols.length], life: 1 });
+        }
+        var t0 = performance.now();
+        (function f(t) {
+          ctx.clearRect(0, 0, W, H);
+          var alive = false;
+          ps.forEach(function (p) {
+            p.vy += 0.22; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+            if (t - t0 > 2600) p.life -= 0.02;
+            if (p.life > 0 && p.y < H + 20) {
+              alive = true;
+              ctx.save(); ctx.globalAlpha = Math.max(p.life, 0);
+              ctx.translate(p.x, p.y); ctx.rotate(p.r);
+              ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+              ctx.restore();
+            }
+          });
+          if (alive) requestAnimationFrame(f); else c.remove();
+        })(t0);
+      }
+    })();
+  </script>
+</body>
+</html>
